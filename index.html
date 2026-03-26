@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>G3 — Full Network Config</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #0d1117; color: #c9d1d9; padding: 20px; }
+  h1 { color: #58a6ff; font-size: 20px; margin-bottom: 6px; }
+  .subtitle { color: #8b949e; font-size: 13px; margin-bottom: 24px; }
+
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tab {
+    padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: 600;
+    cursor: pointer; border: 1px solid #30363d; color: #8b949e;
+    background: #161b22; transition: .15s; user-select: none;
+  }
+  .tab:hover { border-color: #58a6ff; color: #58a6ff; }
+  .tab.active { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .section { margin-bottom: 22px; }
+  .section-title {
+    font-size: 13px; font-weight: 600; color: #f0f6fc;
+    margin-bottom: 8px; padding: 6px 10px;
+    background: #161b22; border-left: 3px solid #1f6feb;
+    border-radius: 0 4px 4px 0;
+  }
+
+  .code-wrap { position: relative; }
+  pre {
+    background: #161b22; border: 1px solid #30363d; border-radius: 6px;
+    padding: 14px 16px; font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 12.5px; line-height: 1.75; overflow-x: auto; white-space: pre;
+  }
+  .cm  { color: #6e7681; }
+  .ck  { color: #79c0ff; }
+  .cv  { color: #a5d6ff; }
+  .cs  { color: #ffa657; }
+
+  .copy-btn {
+    position: absolute; top: 8px; right: 8px;
+    padding: 3px 10px; font-size: 11px; font-weight: 600;
+    border-radius: 4px; cursor: pointer;
+    background: #21262d; border: 1px solid #30363d; color: #8b949e;
+    transition: .15s;
+  }
+  .copy-btn:hover { background: #30363d; color: #f0f6fc; }
+
+  .info-box {
+    background: #0c2d6b; border: 1px solid #1f6feb; border-radius: 6px;
+    padding: 12px 14px; font-size: 12.5px; line-height: 1.8; margin-bottom: 14px;
+  }
+  .info-box b { color: #58a6ff; }
+  code { background: #21262d; padding: 1px 5px; border-radius: 3px; font-size: 12px; font-family: monospace; }
+
+  .warn-box {
+    background: #2d1b00; border: 1px solid #d29922; border-radius: 6px;
+    padding: 10px 14px; font-size: 12px; color: #e3b341; margin-bottom: 14px;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-bottom: 14px; }
+  th { background: #161b22; color: #8b949e; font-weight: 600; padding: 7px 10px; text-align: left; border-bottom: 1px solid #30363d; }
+  td { padding: 6px 10px; border-bottom: 1px solid #21262d; font-family: monospace; }
+  tr:last-child td { border-bottom: none; }
+  .badge { display:inline-block; padding:1px 7px; border-radius:10px; font-size:11px; font-weight:600; font-family:sans-serif; }
+  .b-r  { background:#3d1a1a; color:#ffa198; }
+  .b-g  { background:#1b3a1b; color:#56d364; }
+  .b-b  { background:#0c2d6b; color:#79c0ff; }
+  .b-y  { background:#3d2b00; color:#ffa657; }
+  .b-p  { background:#2d1b4e; color:#d2a8ff; }
+  .b-t  { background:#0d2e2e; color:#56d6a0; }
+</style>
+</head>
+<body>
+
+<h1>Project Smart School — Nhóm 3 (X = 3)</h1>
+<p class="subtitle">Toàn bộ lệnh cấu hình theo sơ đồ nối dây thực tế · Cisco Packet Tracer</p>
+
+<div class="tabs">
+  <div class="tab active"  onclick="show('ip')">IP Plan</div>
+  <div class="tab" onclick="show('classroom')">Router Classroom</div>
+  <div class="tab" onclick="show('lab')">Router Lab</div>
+  <div class="tab" onclick="show('admin')">Router Admin</div>
+  <div class="tab" onclick="show('isp')">Router ISP</div>
+  <div class="tab" onclick="show('sw')">Switch S1/S2/S3/S4</div>
+  <div class="tab" onclick="show('srv')">Servers (GUI)</div>
+  <div class="tab" onclick="show('pc')">PC / Email</div>
+  <div class="tab" onclick="show('verify')">Verify</div>
+</div>
+
+<!-- ========== IP PLAN ========== -->
+<div id="ip" class="panel active">
+  <div class="section">
+    <div class="section-title">1.1 VLSM — Nhóm 3</div>
+    <table>
+      <thead><tr><th>Network</th><th>Network address</th><th>Broadcast</th><th>Subnet mask</th><th>First IP</th><th>Last IP</th><th>Usable</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge b-b">LAN 1</span> Classroom /24</td><td>10.3.0.0</td><td>10.3.0.255</td><td>255.255.255.0</td><td>10.3.0.1</td><td>10.3.0.254</td><td>254</td></tr>
+        <tr><td><span class="badge b-t">LAN 2</span> Lab /25</td><td>172.3.0.0</td><td>172.3.0.127</td><td>255.255.255.128</td><td>172.3.0.1</td><td>172.3.0.126</td><td>126</td></tr>
+        <tr><td><span class="badge b-p">LAN 3</span> Admin /26</td><td>192.168.3.0</td><td>192.168.3.63</td><td>255.255.255.192</td><td>192.168.3.1</td><td>192.168.3.62</td><td>62</td></tr>
+        <tr><td><span class="badge b-y">Server</span> Internet /26</td><td>200.100.3.0</td><td>200.100.3.63</td><td>255.255.255.192</td><td>200.100.3.1</td><td>200.100.3.62</td><td>62</td></tr>
+        <tr><td><span class="badge b-r">Wanlink1</span> ISP↔Classroom /30</td><td>200.100.3.64</td><td>200.100.3.67</td><td>255.255.255.252</td><td>200.100.3.65</td><td>200.100.3.66</td><td>2</td></tr>
+        <tr><td><span class="badge b-r">Wanlink2</span> ISP↔Lab /30</td><td>200.100.3.68</td><td>200.100.3.71</td><td>255.255.255.252</td><td>200.100.3.69</td><td>200.100.3.70</td><td>2</td></tr>
+        <tr><td><span class="badge b-r">Wanlink3</span> ISP↔Admin /30</td><td>200.100.3.72</td><td>200.100.3.75</td><td>255.255.255.252</td><td>200.100.3.73</td><td>200.100.3.74</td><td>2</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="section">
+    <div class="section-title">1.2 IP Address Planning — theo sơ đồ nối dây</div>
+    <table>
+      <thead><tr><th>Device</th><th>Interface</th><th>IP Address</th><th>Subnet mask</th><th>Prefix</th><th>Ghi chú</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge b-b">Router Classroom</span></td><td>Gig0/0</td><td>10.3.0.1</td><td>255.255.255.0</td><td>/24</td><td>→ S1 Fa0/3</td></tr>
+        <tr><td><span class="badge b-b">Router Classroom</span></td><td>Se0/0/0</td><td>200.100.3.66</td><td>255.255.255.252</td><td>/30</td><td>→ ISP Se0/0/0</td></tr>
+        <tr><td><span class="badge b-t">Router Lab</span></td><td>Gig0/0</td><td>172.3.0.1</td><td>255.255.255.128</td><td>/25</td><td>→ S2 Fa0/4</td></tr>
+        <tr><td><span class="badge b-t">Router Lab</span></td><td>Se0/0/0</td><td>200.100.3.70</td><td>255.255.255.252</td><td>/30</td><td>→ ISP Se0/0/1</td></tr>
+        <tr><td><span class="badge b-p">Router Admin</span></td><td>Gig0/0</td><td>192.168.3.1</td><td>255.255.255.192</td><td>/26</td><td>→ S3 Fa0/1</td></tr>
+        <tr><td><span class="badge b-p">Router Admin</span></td><td>Se0/1/0</td><td>200.100.3.74</td><td>255.255.255.252</td><td>/30</td><td>→ ISP Se0/1/0</td></tr>
+        <tr><td><span class="badge b-r">Router ISP</span></td><td>Se0/0/0</td><td>200.100.3.65</td><td>255.255.255.252</td><td>/30</td><td>→ Classroom</td></tr>
+        <tr><td><span class="badge b-r">Router ISP</span></td><td>Se0/0/1</td><td>200.100.3.69</td><td>255.255.255.252</td><td>/30</td><td>→ Lab</td></tr>
+        <tr><td><span class="badge b-r">Router ISP</span></td><td>Se0/1/0</td><td>200.100.3.73</td><td>255.255.255.252</td><td>/30</td><td>→ Admin</td></tr>
+        <tr><td><span class="badge b-r">Router ISP</span></td><td>Gig0/0</td><td>200.100.3.62</td><td>255.255.255.192</td><td>/26</td><td>→ S4 Fa0/1</td></tr>
+        <tr><td><span class="badge b-y">Server Web</span></td><td>Fa0</td><td>200.100.3.1</td><td>255.255.255.192</td><td>/26</td><td>→ S4 Fa0/2</td></tr>
+        <tr><td><span class="badge b-y">Server Email</span></td><td>Fa0</td><td>200.100.3.2</td><td>255.255.255.192</td><td>/26</td><td>→ S4 Fa0/4</td></tr>
+        <tr><td><span class="badge b-y">Server DNS</span></td><td>Fa0</td><td>200.100.3.3</td><td>255.255.255.192</td><td>/26</td><td>→ S4 Fa0/3</td></tr>
+        <tr><td><span class="badge b-b">DHCP1</span></td><td>Fa0</td><td>10.3.0.2</td><td>255.255.255.0</td><td>/24</td><td>→ S1 Fa0/4</td></tr>
+        <tr><td><span class="badge b-t">DHCP2</span></td><td>Fa0</td><td>172.3.0.2</td><td>255.255.255.128</td><td>/25</td><td>→ S2 Fa0/3</td></tr>
+        <tr><td><span class="badge b-p">DHCP3</span></td><td>Fa0</td><td>192.168.3.2</td><td>255.255.255.192</td><td>/26</td><td>→ S3 Fa0/4</td></tr>
+        <tr><td><span class="badge b-g">PC1</span></td><td>Fa0</td><td>DHCP động</td><td>—</td><td>—</td><td>→ S1 Fa0/1</td></tr>
+        <tr><td><span class="badge b-g">PC2</span></td><td>Fa0</td><td>DHCP động</td><td>—</td><td>—</td><td>→ S1 Fa0/2</td></tr>
+        <tr><td><span class="badge b-g">PC3</span></td><td>Fa0</td><td>DHCP động</td><td>—</td><td>—</td><td>→ S2 Fa0/1</td></tr>
+        <tr><td><span class="badge b-g">PC4</span></td><td>Fa0</td><td>DHCP động</td><td>—</td><td>—</td><td>→ S2 Fa0/2</td></tr>
+        <tr><td><span class="badge b-g">PC5</span></td><td>Fa0</td><td>DHCP động</td><td>—</td><td>—</td><td>→ S3 Fa0/3</td></tr>
+        <tr><td><span class="badge b-g">PC6</span></td><td>Fa0</td><td>DHCP động</td><td>—</td><td>—</td><td>→ S3 Fa0/2</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ========== ROUTER CLASSROOM ========== -->
+<div id="classroom" class="panel">
+  <div class="info-box">
+    <b>Kết nối:</b> Gig0/0 → S1 Fa0/3 (LAN 10.3.0.0/24) &nbsp;|&nbsp; Se0/0/0 → ISP Se0/0/0 (Wanlink1)
+  </div>
+  <div class="section">
+    <div class="section-title">Lệnh cấu hình Router Classroom</div>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="cp(this)">Copy</button>
+      <pre><span class="cm">! ============================================</span>
+<span class="cm">!   ROUTER CLASSROOM — Nhóm 3</span>
+<span class="cm">! ============================================</span>
+<span class="ck">enable</span>
+<span class="ck">configure terminal</span>
+
+<span class="cm">! -- Đặt tên thiết bị --</span>
+<span class="ck">hostname</span> <span class="cs">Classroom</span>
+
+<span class="cm">! -- Banner đăng nhập --</span>
+<span class="ck">banner motd</span> <span class="cv">#Classroom configure by G3#</span>
+
+<span class="cm">! -- Mật khẩu Enable --</span>
+<span class="ck">enable secret</span> <span class="cv">fptsecret</span>
+
+<span class="cm">! -- Mật khẩu Console --</span>
+<span class="ck">line console 0</span>
+ <span class="ck">password</span> <span class="cv">fptcon</span>
+ <span class="ck">login</span>
+ <span class="ck">exit</span>
+
+<span class="cm">! -- Mật khẩu Telnet (VTY) --</span>
+<span class="ck">line vty 0 4</span>
+ <span class="ck">password</span> <span class="cv">fptvti</span>
+ <span class="ck">login</span>
+ <span class="ck">exit</span>
+
+<span class="cm">! -- Mã hóa mật khẩu level 7 --</span>
+<span class="ck">service password-encryption</span>
+
+<span class="cm">! -- Interface LAN: Gig0/0 → S1 Fa0/3 --</span>
+<span class="ck">interface GigabitEthernet0/0</span>
+ <span class="ck">ip address</span> <span class="cv">10.3.0.1 255.255.255.0</span>
+ <span class="ck">no shutdown</span>
+ <span class="ck">exit</span>
+
+<span class="cm">! -- Interface WAN: Se0/0/0 → ISP Se0/0/0 --</span>
+<span class="ck">interface Serial0/0/0</span>
+ <span class="ck">ip address</span> <span class="cv">200.100.3.66 255.255.255.252</span>
+ <span class="ck">no shutdown</span>
+ <span class="ck">exit</span>
+
+<span class="cm">! -- Default route ra ISP --</span>
+<span class="ck">ip route</span> <span class="cv">0.0.0.0 0.0.0.0 Serial0/0/0</span>
+
+<span class="cm">! -- Lưu cấu hình --</span>
+<span class="ck">end</span>
+<span class="ck">write memory</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ROUTER LAB ========== -->
+<div id="lab" class="panel">
+  <div class="info-box">
+    <b>Kết nối:</b> Gig0/0 → S2 Fa0/4 (LAN 172.3.0.0/25) &nbsp;|&nbsp; Se0/0/0 → ISP Se0/0/1 (Wanlink2)
+  </div>
+  <div class="section">
+    <div class="section-title">Lệnh cấu hình Router Lab</div>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="cp(this)">Copy</button>
+      <pre><span class="cm">! ============================================</span>
+<span class="cm">!   ROUTER LAB — Nhóm 3</span>
+<span class="cm">! ============================================</span>
+<span class="ck">enable</span>
+<span class="ck">configure terminal</span>
+<span class="ck">hostname</span> <span class="cs">Lab</span>
+<span class="ck">banner motd</span> <span class="cv">#Lab configure by G3#</span>
+<span class="ck">enable secret</span> <span class="cv">fptsecret</span>
+<span class="ck">line console 0</span>
+ <span class="ck">password</span> <span class="cv">fptcon</span>
+ <span class="ck">login</span>
+ <span class="ck">exit</span>
+<span class="ck">line vty 0 4</span>
+ <span class="ck">password</span> <span class="cv">fptvti</span>
+ <span class="ck">login</span>
+ <span class="ck">exit</span>
+<span class="ck">service password-encryption</span>
+
+<span class="cm">! -- Interface LAN: Gig0/0 → S2 Fa0/4 --</span>
+<span class="ck">interface GigabitEthernet0/0</span>
+ <span class="ck">ip address</span> <span class="cv">172.3.0.1 255.255.255.128</span>
+ <span class="ck">no shutdown</span>
+ <span class="ck">exit</span>
+
+<span class="cm">! -- Interface WAN: Se0/0/0 → ISP Se0/0/1 --</span>
+<span class="ck">interface Serial0/0/0</span>
+ <span class="ck">ip address</span> <span class="cv">200.100.3.70 255.255.255.252</span>
+ <span class="ck">no shutdown</span>
+ <span class="ck">exit</span>
+
+<span class="ck">ip route</span> <span class="cv">0.0.0.0 0.0.0.0 Serial0/0/0</span>
+<span class="ck">end</span>
+<span class="ck">write memory</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ROUTER ADMIN ========== -->
+<div id="admin" class="panel">
+  <div class="info-box">
+    <b>Kết nối:</b> Gig0/0 → S3 Fa0/1 (LAN 192.168.3.0/26) &nbsp;|&nbsp; Se0/1/0 → ISP Se0/1/0 (Wanlink3)
+  </div>
+  <div class="section">
+    <div class="section-title">Lệnh cấu hình Router Administration</div>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="cp(this)">Copy</button>
+      <pre><span class="cm">! ============================================</span>
+<span class="cm">!   ROUTER ADMINISTRATION — Nhóm 3</span>
+<span class="cm">! ============================================</span>
+<span class="ck">enable</span>
+<span class="ck">configure terminal</span>
+<span class="ck">hostname</span> <span class="cs">Administration</span>
+<span class="ck">banner motd</span> <span class="cv">#Administration configure by G3#</span>
+<span class="ck">enable secret</span> <span class="cv">fptsecret</span>
+<span class="ck">line console 0</span>
+ <span class="ck">password</span> <span class="cv">fptcon</span>
+ <span class="ck">login</span>
+ <span class="ck">exit</span>
+<span class="ck">line vty 0 4</span>
+ <span class="ck">password</span> <span class="cv">fptvti</span>
+ <span class="ck">login</span>
+ <span class="ck">exit</span>
+<span class="ck">service password-encryption</span>
+
+<span class="cm">! -- Interface LAN: Gig0/0 → S3 Fa0/1 --</span>
+<span class="ck">interface GigabitEthernet0/0</span>
+ <span class="ck">ip address</span> <span class="cv">192.168.3.1 255.255.255.192</span>
+ <span class="ck">no shutdown</span>
+ <span class="ck">exit</span>
+
+<span class="cm">! -- Interface WAN: Se0/1/0 → ISP Se0/1/0 --</span>
+<span class="ck">interface Serial0/1/0</span>
+ <span class="ck">ip address</span> <span class="cv">200.100.3.74 255.255.255.252</span>
+ <span class="ck">no shutdown</span>
+ <span class="ck">exit</span>
+
+<span class="ck">ip route</span> <span class="cv">0.0.0.0 0.0.0.0 Serial0/1/0</span>
+<span class="ck">end</span>
+<span class="ck">write memory</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ROUTER ISP ========== -->
+<div id="isp" class="panel">
+  <div class="info-box">
+    <b>Kết nối:</b> Se0/0/0 → Classroom &nbsp;|&nbsp; Se0/0/1 → Lab &nbsp;|&nbsp; Se0/1/0 → Admin &nbsp;|&nbsp; Gig0/0 → S4 Fa0/1 (Server Farm)
+  </div>
+  <div class="section">
+    <div class="section-title">Lệnh cấu hình Router ISP</div>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="cp(this)">Copy</button>
+      <pre><span class="cm">! ============================================</span>
+<span class="cm">!   ROUTER ISP — Nhóm 3</span>
+<span class="cm">! ============================================</span>
+<span class="ck">enable</span>
+<span class="ck">configure terminal</span>
+<span class="ck">hostname</span> <span class="cs">ISP</span>
+<span class="ck">banner motd</span> <span class="cv">#ISP configure by G3#</span>
+<span class="ck">enable secret</span> <span class="cv">fptsecret</span>
+<span class="ck">line console 0</span>
+ <span class="ck">password</span> <span class="cv">fptcon</span>
+ <span class="ck">login</span>
+ <span class="ck">exit</span>
+<span class="ck">line vty 0 4</span>
+ <span class="ck">password</span> <span class="cv">fptvti</span>
+ <span class="ck">login</span>
+ <span class="ck">exit</span>
+<span class="ck">service password-encryption</span>
+
+<span class="cm">! -- Se0/0/0 → Router Classroom (Wanlink1) --</span>
+<span class="ck">interface Serial0/0/0</span>
+ <span class="ck">ip address</span> <span class="cv">200.100.3.65 255.255.255.252</span>
+ <span class="ck">clock rate</span> <span class="cv">64000</span>
+ <span class="ck">no shutdown</span>
+ <span class="ck">exit</span>
+
+<span class="cm">! -- Se0/0/1 → Router Lab (Wanlink2) --</span>
+<span class="ck">interface Serial0/0/1</span>
+ <span class="ck">ip address</span> <span class="cv">200.100.3.69 255.255.255.252</span>
+ <span class="ck">clock rate</span> <span class="cv">64000</span>
+ <span class="ck">no shutdown</span>
+ <span class="ck">exit</span>
+
+<span class="cm">! -- Se0/1/0 → Router Admin (Wanlink3) --</span>
+<span class="ck">interface Serial0/1/0</span>
+ <span class="ck">ip address</span> <span class="cv">200.100.3.73 255.255.255.252</span>
+ <span class="ck">clock rate</span> <span class="cv">64000</span>
+ <span class="ck">no shutdown</span>
+ <span class="ck">exit</span>
+
+<span class="cm">! -- Gig0/0 → S4 Fa0/1 (Server Farm 200.100.3.0/26) --</span>
+<span class="ck">interface GigabitEthernet0/0</span>
+ <span class="ck">ip address</span> <span class="cv">200.100.3.62 255.255.255.192</span>
+ <span class="ck">no shutdown</span>
+ <span class="ck">exit</span>
+
+<span class="cm">! -- Static routes về 3 mạng nội bộ --</span>
+<span class="ck">ip route</span> <span class="cv">10.0.0.0 255.0.0.0 Serial0/0/0</span>
+<span class="ck">ip route</span> <span class="cv">172.0.0.0 255.0.0.0 Serial0/0/1</span>
+<span class="ck">ip route</span> <span class="cv">192.168.0.0 255.255.0.0 Serial0/1/0</span>
+
+<span class="ck">end</span>
+<span class="ck">write memory</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SWITCH ========== -->
+<div id="sw" class="panel">
+  <div class="warn-box">Lưu ý: Switch chỉ cần cấu hình basic (tên, mật khẩu). Không cần cấu hình IP vì đây là switch layer 2 thông thường.</div>
+
+  <div class="section">
+    <div class="section-title">Switch S1 — Classroom (Fa0/1=PC1, Fa0/2=PC2, Fa0/3=Router Classroom, Fa0/4=DHCP1)</div>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="cp(this)">Copy</button>
+      <pre><span class="ck">enable</span>
+<span class="ck">configure terminal</span>
+<span class="ck">hostname</span> <span class="cs">S1</span>
+<span class="ck">banner motd</span> <span class="cv">#S1 configure by G3#</span>
+<span class="ck">enable secret</span> <span class="cv">fptsecret</span>
+<span class="ck">line console 0</span>
+ <span class="ck">password</span> <span class="cv">fptcon</span>
+ <span class="ck">login</span>
+ <span class="ck">exit</span>
+<span class="ck">line vty 0 4</span>
+ <span class="ck">password</span> <span class="cv">fptvti</span>
+ <span class="ck">login</span>
+ <span class="ck">exit</span>
+<span class="ck">service password-encryption</span>
+<span class="ck">end</span>
+<span class="ck">write memory</span></pre>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Switch S2 — Lab (Fa0/1=PC3, Fa0/2=PC4, Fa0/3=DHCP2, Fa0/4=Router Lab)</div>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="cp(this)">Copy</button>
+      <pre><span class="ck">enable</span>
+<span class="ck">configure terminal</span>
+<span class="ck">hostname</span> <span class="cs">S2</span>
+<span class="ck">banner motd</span> <span class="cv">#S2 configure by G3#</span>
+<span class="ck">enable secret</span> <span class="cv">fptsecret</span>
+<span class="ck">line console 0</span>
+ <span class="ck">password</span> <span class="cv">fptcon</span>
+ <span class="ck">login</span>
+ <span class="ck">exit</span>
+<span class="ck">line vty 0 4</span>
+ <span class="ck">password</span> <span class="cv">fptvti</span>
+ <span class="ck">login</span>
+ <span class="ck">exit</span>
+<span class="ck">service password-encryption</span>
+<span class="ck">end</span>
+<span class="ck">write memory</span></pre>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Switch S3 — Admin (Fa0/1=Router Admin, Fa0/2=PC6, Fa0/3=PC5, Fa0/4=DHCP3)</div>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="cp(this)">Copy</button>
+      <pre><span class="ck">enable</span>
+<span class="ck">configure terminal</span>
+<span class="ck">hostname</span> <span class="cs">S3</span>
+<span class="ck">banner motd</span> <span class="cv">#S3 configure by G3#</span>
+<span class="ck">enable secret</span> <span class="cv">fptsecret</span>
+<span class="ck">line console 0</span>
+ <span class="ck">password</span> <span class="cv">fptcon</span>
+ <span class="ck">login</span>
+ <span class="ck">exit</span>
+<span class="ck">line vty 0 4</span>
+ <span class="ck">password</span> <span class="cv">fptvti</span>
+ <span class="ck">login</span>
+ <span class="ck">exit</span>
+<span class="ck">service password-encryption</span>
+<span class="ck">end</span>
+<span class="ck">write memory</span></pre>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Switch S4 — Internet (Fa0/1=ISP Gig0/0, Fa0/2=Web, Fa0/3=DNS, Fa0/4=Email)</div>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="cp(this)">Copy</button>
+      <pre><span class="ck">enable</span>
+<span class="ck">configure terminal</span>
+<span class="ck">hostname</span> <span class="cs">S4</span>
+<span class="ck">banner motd</span> <span class="cv">#S4 configure by G3#</span>
+<span class="ck">enable secret</span> <span class="cv">fptsecret</span>
+<span class="ck">line console 0</span>
+ <span class="ck">password</span> <span class="cv">fptcon</span>
+ <span class="ck">login</span>
+ <span class="ck">exit</span>
+<span class="ck">line vty 0 4</span>
+ <span class="ck">password</span> <span class="cv">fptvti</span>
+ <span class="ck">login</span>
+ <span class="ck">exit</span>
+<span class="ck">service password-encryption</span>
+<span class="ck">end</span>
+<span class="ck">write memory</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SERVERS ========== -->
+<div id="srv" class="panel">
+  <div class="warn-box">Tất cả Server cấu hình qua giao diện đồ họa (GUI) trong Packet Tracer — click vào Server → tab Desktop hoặc Services.</div>
+
+  <div class="section">
+    <div class="section-title">Server Web — IP: 200.100.3.1 (S4 Fa0/2)</div>
+    <div class="info-box">
+      <b>Desktop → IP Configuration:</b><br>
+      IP: <code>200.100.3.1</code> &nbsp;|&nbsp; Mask: <code>255.255.255.192</code> &nbsp;|&nbsp; GW: <code>200.100.3.62</code> &nbsp;|&nbsp; DNS: <code>200.100.3.3</code><br><br>
+      <b>Services → HTTP → ON</b> (giữ nguyên file index.html mặc định)<br>
+      <b>Services → HTTPS → ON</b> (tùy chọn)
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Server Email — IP: 200.100.3.2 (S4 Fa0/4)</div>
+    <div class="info-box">
+      <b>Desktop → IP Configuration:</b><br>
+      IP: <code>200.100.3.2</code> &nbsp;|&nbsp; Mask: <code>255.255.255.192</code> &nbsp;|&nbsp; GW: <code>200.100.3.62</code> &nbsp;|&nbsp; DNS: <code>200.100.3.3</code><br><br>
+      <b>Services → EMAIL → ON</b><br>
+      Domain Name: <code>fpt.edu.vn</code><br>
+      Tạo user 1: Username <code>member1group</code> &nbsp; Password <code>123</code> &nbsp; → Add<br>
+      Tạo user 2: Username <code>member2group</code> &nbsp; Password <code>123</code> &nbsp; → Add
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Server DNS — IP: 200.100.3.3 (S4 Fa0/3)</div>
+    <div class="info-box">
+      <b>Desktop → IP Configuration:</b><br>
+      IP: <code>200.100.3.3</code> &nbsp;|&nbsp; Mask: <code>255.255.255.192</code> &nbsp;|&nbsp; GW: <code>200.100.3.62</code> &nbsp;|&nbsp; DNS: <code>200.100.3.3</code><br><br>
+      <b>Services → DNS → ON</b><br>
+      Thêm record: Name <code>fptschool.edu.vn</code> → Address <code>200.100.3.1</code> → Add<br>
+      Thêm record: Name <code>fpt.edu.vn</code> → Address <code>200.100.3.2</code> → Add
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Server DHCP1 — IP: 10.3.0.2 (S1 Fa0/4) — cấp IP cho LAN Classroom</div>
+    <div class="info-box">
+      <b>Desktop → IP Configuration (static):</b><br>
+      IP: <code>10.3.0.2</code> &nbsp;|&nbsp; Mask: <code>255.255.255.0</code> &nbsp;|&nbsp; GW: <code>10.3.0.1</code> &nbsp;|&nbsp; DNS: <code>200.100.3.3</code><br><br>
+      <b>Services → DHCP → ON</b><br>
+      Pool Name: <code>LAN1</code><br>
+      Default Gateway: <code>10.3.0.1</code><br>
+      DNS Server: <code>200.100.3.3</code><br>
+      Start IP Address: <code>10.3.0.10</code><br>
+      Subnet Mask: <code>255.255.255.0</code><br>
+      Max Users: <code>150</code><br>
+      → Save
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Server DHCP2 — IP: 172.3.0.2 (S2 Fa0/3) — cấp IP cho LAN Lab</div>
+    <div class="info-box">
+      <b>Desktop → IP Configuration (static):</b><br>
+      IP: <code>172.3.0.2</code> &nbsp;|&nbsp; Mask: <code>255.255.255.128</code> &nbsp;|&nbsp; GW: <code>172.3.0.1</code> &nbsp;|&nbsp; DNS: <code>200.100.3.3</code><br><br>
+      <b>Services → DHCP → ON</b><br>
+      Pool Name: <code>LAN2</code><br>
+      Default Gateway: <code>172.3.0.1</code><br>
+      DNS Server: <code>200.100.3.3</code><br>
+      Start IP Address: <code>172.3.0.10</code><br>
+      Subnet Mask: <code>255.255.255.128</code><br>
+      Max Users: <code>90</code><br>
+      → Save
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Server DHCP3 — IP: 192.168.3.2 (S3 Fa0/4) — cấp IP cho LAN Admin</div>
+    <div class="info-box">
+      <b>Desktop → IP Configuration (static):</b><br>
+      IP: <code>192.168.3.2</code> &nbsp;|&nbsp; Mask: <code>255.255.255.192</code> &nbsp;|&nbsp; GW: <code>192.168.3.1</code> &nbsp;|&nbsp; DNS: <code>200.100.3.3</code><br><br>
+      <b>Services → DHCP → ON</b><br>
+      Pool Name: <code>LAN3</code><br>
+      Default Gateway: <code>192.168.3.1</code><br>
+      DNS Server: <code>200.100.3.3</code><br>
+      Start IP Address: <code>192.168.3.10</code><br>
+      Subnet Mask: <code>255.255.255.192</code><br>
+      Max Users: <code>60</code><br>
+      → Save
+    </div>
+  </div>
+</div>
+
+<!-- ========== PC ========== -->
+<div id="pc" class="panel">
+  <div class="section">
+    <div class="section-title">Cấu hình IP động cho tất cả PC (Desktop → IP Configuration)</div>
+    <div class="info-box">
+      Chọn <b>DHCP</b> thay vì Static trên tất cả: PC1, PC2, PC3, PC4, PC5, PC6<br>
+      PC sẽ tự nhận IP từ DHCP Server tương ứng trong LAN của mình.
+    </div>
+    <table>
+      <thead><tr><th>PC</th><th>Kết nối</th><th>DHCP từ</th><th>Dải IP nhận được</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge b-g">PC1</span></td><td>→ S1 Fa0/1</td><td>DHCP1 (10.3.0.2)</td><td>10.3.0.10 trở lên</td></tr>
+        <tr><td><span class="badge b-g">PC2</span></td><td>→ S1 Fa0/2</td><td>DHCP1 (10.3.0.2)</td><td>10.3.0.10 trở lên</td></tr>
+        <tr><td><span class="badge b-g">PC3</span></td><td>→ S2 Fa0/1</td><td>DHCP2 (172.3.0.2)</td><td>172.3.0.10 trở lên</td></tr>
+        <tr><td><span class="badge b-g">PC4</span></td><td>→ S2 Fa0/2</td><td>DHCP2 (172.3.0.2)</td><td>172.3.0.10 trở lên</td></tr>
+        <tr><td><span class="badge b-g">PC5</span></td><td>→ S3 Fa0/3</td><td>DHCP3 (192.168.3.2)</td><td>192.168.3.10 trở lên</td></tr>
+        <tr><td><span class="badge b-g">PC6</span></td><td>→ S3 Fa0/2</td><td>DHCP3 (192.168.3.2)</td><td>192.168.3.10 trở lên</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Cấu hình Email — PC1 (Desktop → Email)</div>
+    <div class="info-box">
+      Your Name: <code>member1group</code><br>
+      Email Address: <code>member1group@fpt.edu.vn</code><br>
+      Incoming Mail Server: <code>200.100.3.2</code><br>
+      Outgoing Mail Server: <code>200.100.3.2</code><br>
+      User Name: <code>member1group</code><br>
+      Password: <code>123</code><br>
+      → Save
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Cấu hình Email — PC5 (Desktop → Email)</div>
+    <div class="info-box">
+      Your Name: <code>member2group</code><br>
+      Email Address: <code>member2group@fpt.edu.vn</code><br>
+      Incoming Mail Server: <code>200.100.3.2</code><br>
+      Outgoing Mail Server: <code>200.100.3.2</code><br>
+      User Name: <code>member2group</code><br>
+      Password: <code>123</code><br>
+      → Save<br><br>
+      <b>Test:</b> Gửi email từ PC1 → PC5 và ngược lại. Kiểm tra Receive.
+    </div>
+  </div>
+</div>
+
+<!-- ========== VERIFY ========== -->
+<div id="verify" class="panel">
+  <div class="section">
+    <div class="section-title">Kiểm tra kết nối bằng lệnh Ping</div>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="cp(this)">Copy</button>
+      <pre><span class="cm">! Từ PC1 (LAN Classroom) — Desktop → Command Prompt</span>
+ping 10.3.0.1        <span class="cm">! → Gateway Classroom (phải OK)</span>
+ping 200.100.3.3     <span class="cm">! → DNS Server</span>
+ping 200.100.3.1     <span class="cm">! → Web Server</span>
+ping 172.3.0.1       <span class="cm">! → Gateway Lab (qua ISP)</span>
+ping 192.168.3.1     <span class="cm">! → Gateway Admin (qua ISP)</span>
+
+<span class="cm">! Từ PC3 (LAN Lab)</span>
+ping 172.3.0.1       <span class="cm">! → Gateway Lab</span>
+ping 200.100.3.1     <span class="cm">! → Web Server</span>
+
+<span class="cm">! Kiểm tra Web — mở Browser trên bất kỳ PC nào</span>
+<span class="cm">! Gõ: fptschool.edu.vn → phải hiện trang web</span>
+
+<span class="cm">! Kiểm tra show trên Router</span>
+show ip interface brief    <span class="cm">! kiểm tra trạng thái interface</span>
+show ip route              <span class="cm">! kiểm tra bảng định tuyến</span></pre>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Checklist hoàn thành bài</div>
+    <div class="info-box" style="line-height:2.1">
+      ☐ &nbsp;Router Classroom, Lab, Admin, ISP: đặt tên, banner, mật khẩu, IP interface, default route<br>
+      ☐ &nbsp;Switch S1, S2, S3, S4: đặt tên, banner, mật khẩu<br>
+      ☐ &nbsp;Server Web: HTTP ON, IP tĩnh đúng<br>
+      ☐ &nbsp;Server DNS: record fptschool.edu.vn → 200.100.3.1<br>
+      ☐ &nbsp;Server Email: domain fpt.edu.vn, tạo 2 user<br>
+      ☐ &nbsp;DHCP1, DHCP2, DHCP3: pool đúng gateway và DNS<br>
+      ☐ &nbsp;PC1–PC6: chọn DHCP, nhận IP tự động<br>
+      ☐ &nbsp;PC1: email member1group@fpt.edu.vn<br>
+      ☐ &nbsp;PC5: email member2group@fpt.edu.vn<br>
+      ☐ &nbsp;Ping thành công giữa các LAN và tới Server<br>
+      ☐ &nbsp;Browser mở được fptschool.edu.vn<br>
+      ☐ &nbsp;Gửi email PC1 ↔ PC5 thành công<br>
+      ☐ &nbsp;write memory trên tất cả Router và Switch
+    </div>
+  </div>
+</div>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+function cp(btn) {
+  const pre = btn.closest('.code-wrap').querySelector('pre');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 1800);
+  });
+}
+</script>
+</body>
+</html>
